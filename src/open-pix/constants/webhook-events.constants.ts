@@ -1,0 +1,3 @@
+export const TEST_WEBHOOK = 'teste_webhook';
+export const CHARGE_COMPLETED = 'OPENPIX:CHARGE_COMPLETED';
+export const CHARGE_EXPIRED = 'OPENPIX:CHARGE_EXPIRED';

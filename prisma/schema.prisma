@@ -1,0 +1,119 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String   @id @default(cuid())
+  privyId             String   @unique
+  roles               String[] @default(["user"])
+  username            String?
+  name                String?
+  profileImageUrl     String?
+  profileImageFileKey String?  @map("file_key")
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  PostLike  PostLike[]
+  PostView  PostView[]
+  Bookmark  Bookmark[]
+}
+
+model PostLike {
+  id        Int      @id @default(autoincrement())
+  postId    String
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  post      Post     @relation(fields: [postId], references: [id])
+
+  @@unique([postId, userId])
+}
+
+model PostView {
+  id        Int      @id @default(autoincrement())
+  postId    String
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id])
+
+  @@unique([postId, userId])
+}
+
+model Post {
+  id         String     @id @default(cuid())
+  slug       String     @unique
+  categories String[]
+  title      String
+  brief      String
+  content    String
+  imageUrl   String?
+  fileUrl    String?
+  fileKey    String?
+  videoUrl    String?
+  videoKey    String?
+  readTime   Int        @default(0)
+  relevant   Int        @default(0)
+  likes      PostLike[]
+  views      PostView[]
+  bookmarks  Bookmark[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+}
+
+model Bookmark {
+  id        String   @id @default(cuid())
+  name      String
+  posts     Post[]
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model File {
+  key       String   @id @unique
+  url       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("files")
+}
+
+model Charge {
+  id            String   @id @default(cuid())
+  correlationId String   @unique
+  value         Int
+  customer      String
+  status        String
+  qrCodeImage   String
+  brCode        String
+  expiresAt     DateTime
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  log           Json
+}
+
+model Whitelisted {
+  id        String   @id @default(cuid())
+  address   String   @unique
+  name      String
+  email     String
+  price     String
+  amount    String
+  claimed   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
